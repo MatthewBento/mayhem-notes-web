@@ -77,12 +77,35 @@ async function copyText(value: string) {
     area.setAttribute("readonly", "");
     area.style.position = "fixed";
     area.style.left = "-9999px";
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(area);
-    return ok;
+    const focused = document.activeElement;
+    (document.querySelector("dialog[open]") ?? document.body).appendChild(area);
+    try {
+      area.select();
+      return document.execCommand("copy");
+    } catch {
+      return false;
+    } finally {
+      area.remove();
+      if (focused instanceof HTMLElement) focused.focus();
+    }
   }
+}
+
+function Gallery({ onOpen }: { onOpen: (shot: Shot) => void }) {
+  const [view, setView] = useState<keyof typeof SHOTS>("mayhem");
+  return (
+    <div className="hero-stage">
+      <div className="views" role="group" aria-label="App screenshots">
+        {(["mayhem", "rift", "settings"] as const).map((key, i) => (
+          <button key={key} aria-pressed={view === key} onClick={() => setView(key)}>
+            {["ARAM Mayhem", "Rift", "Settings"][i]}
+          </button>
+        ))}
+      </div>
+      <ShotButton shot={SHOTS[view]} className="hero-shot" onOpen={onOpen} />
+      <button className="expand" onClick={() => onOpen(SHOTS[view])}>⤢ View full screenshot</button>
+    </div>
+  );
 }
 
 export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingProps) {
@@ -94,7 +117,9 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
   const lightboxTitleId = useId();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
-  const powershell = "Get-FileHash .\\MayhemNotes-Portable-*.exe -Algorithm SHA256";
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [feedback, setFeedback] = useState("");
+  const powershell = `Get-FileHash .\\${release.portable.name} -Algorithm SHA256`;
   const powershellSetup = `Get-FileHash .\\${release.setup.name} -Algorithm SHA256`;
 
   const closeOverlays = useCallback(() => {
@@ -120,11 +145,32 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
   }, [lightbox, shaOpen, menuOpen]);
 
   useEffect(() => {
-    if (lightbox || shaOpen) closeBtnRef.current?.focus();
+    const modal = dialog.current;
+    if (!modal) return;
+    const trigger = document.activeElement;
+    setFeedback("");
+    modal.showModal();
+    closeBtnRef.current?.focus();
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const items = modal.querySelectorAll<HTMLElement>("button, a[href], [tabindex='0']");
+      const first = items[0], last = items[items.length - 1];
+      if (document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    };
+    modal.addEventListener("keydown", trap);
+    return () => {
+      modal.removeEventListener("keydown", trap);
+      modal.close();
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+    };
   }, [lightbox, shaOpen]);
 
   const onCopy = async (key: string, value: string) => {
     const ok = await copyText(value);
+    setFeedback(ok ? "Copied to clipboard." : "Copy failed. Select the text and copy manually.");
     if (ok) {
       setCopied(key);
       window.setTimeout(() => setCopied((current) => (current === key ? null : current)), 1600);
@@ -194,14 +240,12 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
         <section className="hero" id="top">
           <div className="wrap hero-in">
             <div className="hero-copy">
-              <div className="pill">
+              <a className="pill" href={release.releaseUrl}>
                 <span className="dot" />
-                {release.tag} is out for Windows
-              </div>
-              <h1>League builds &amp; augment notes, minus the bloat.</h1>
-              <p className="sub">
-                Live guides for ARAM Mayhem, ARAM, and Summoner&apos;s Rift. Zero ads, open source, ~170 MB RAM.
-              </p>
+                {release.source === "fallback" ? "Saved release · " : ""}{release.tag} · Release notes ↗
+              </a>
+              <h1>Know what to build.<br /><em>Pick your augment.</em></h1>
+              <p className="sub">Follow live builds for ARAM and Summoner&apos;s Rift. In ARAM Mayhem, match your augments to a Fun Build.</p>
               <div className="ctas">
                 <a className="btn btn-lg btn-primary" href={release.setup.url}>
                   <DownloadIcon />
@@ -211,33 +255,34 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                   {portableLabel}
                 </a>
               </div>
-              <p className="dl-meta mono">
-                Setup {release.setup.sizeLabel} · Portable {release.portable.sizeLabel} ·{" "}
-                {release.publishedLabel}
+              <p className="dl-meta">
+                <strong>Setup</strong> · {release.setup.sizeLabel} · Recommended installer<br />
+                <strong>Portable</strong> · {release.portable.sizeLabel} · Run without installing
               </p>
               <div className="meta">
-                <span>{release.tag}</span>
-                <i />
-                <span>Windows 10/11</span>
-                <i />
+                <span>Windows 10/11</span><i />
                 <button type="button" className="meta-link" onClick={() => setShaOpen(true)}>
-                  SHA256
+                  Verify download (SHA-256)
                 </button>
-                <i />
-                <span>MIT Open Source</span>
               </div>
+              {release.source === "fallback" && <p className="dl-meta">Latest release unavailable. Showing saved downloads from {release.publishedLabel}. <a href={releasesUrl}>Check GitHub</a></p>}
             </div>
-            <div className="hero-stage">
-              <ShotButton shot={SHOTS.mayhem} className="hero-shot" onOpen={setLightbox} />
-            </div>
+            <Gallery onOpen={setLightbox} />
           </div>
         </section>
 
+        <section className="overview" id="features" aria-label="Features">
+          <div className="wrap highlights">
+            <div><h2>Live build path</h2><p>Go from starter items to your final six, with your next skill point highlighted.</p></div>
+            <div><h2>Augment notes</h2><p>See which augments work with your champion’s Fun Builds in Mayhem.</p></div>
+            <div><h2>Optional imports</h2><p>Choose whether to import runes, spells or item sets. All three start off.</p></div>
+          </div>
+        </section>
         <section className="modes" id="modes">
           <div className="wrap">
-            <div className="sec-head" id="features">
-              <div className="eyebrow">Features</div>
-              <h2>Built for every League mode.</h2>
+            <div className="sec-head">
+              <div className="eyebrow">Game modes</div>
+              <h2>Mayhem, ARAM and Summoner’s Rift</h2>
               <p>It detects your match and only shows builds for that mode.</p>
             </div>
 
@@ -328,7 +373,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                     </li>
                     <li>
                       <CheckIcon />
-                      <span>~170 MB RAM and about 0.2% CPU</span>
+                      <span>No account required</span>
                     </li>
                     <li>
                       <CheckIcon />
@@ -391,7 +436,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                 </div>
                 <div>
                   <h4>Windows SmartScreen</h4>
-                  <p>Unsigned indie builds can trigger a warning. Click More info, then Run anyway.</p>
+                  <p>Windows may warn about unsigned builds. Verify your file before opening it.</p>
                 </div>
               </div>
               <div className="t-item">
@@ -402,8 +447,8 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                   </svg>
                 </div>
                 <div>
-                  <h4>Read-only local API</h4>
-                  <p>Reads Riot&apos;s local client API only. No memory reading, no auto-pick or ban.</p>
+                  <h4>Read-only by default</h4>
+                  <p>League client imports are opt-in. No memory reading, no auto-pick or ban.</p>
                 </div>
               </div>
             </div>
@@ -425,14 +470,11 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             </div>
             <div className="faq-list">
               <div className="q">
-                <h4>Windows says the publisher is unknown. Is it safe?</h4>
+                <h4>Why does Windows show an unknown publisher?</h4>
                 <p>
-                  That&apos;s SmartScreen flagging an unsigned indie app. Click More info, then Run
-                  anyway. To double-check the file, compare its SHA256 with the{" "}
-                  <button type="button" className="inline-link" onClick={() => setShaOpen(true)}>
-                    SHA256
-                  </button>{" "}
-                  listed here or on the GitHub release.
+                  Mayhem Notes is unsigned. Download from the official GitHub release and compare the file’s{" "}
+                  <button type="button" className="inline-link" onClick={() => setShaOpen(true)}>SHA-256 checksum</button>.
+                  If it differs, don’t run the file. A match confirms file integrity, not safety.
                 </p>
               </div>
               <div className="q">
@@ -527,7 +569,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
       </footer>
 
       {lightbox ? (
-        <div
+        <dialog ref={dialog} onCancel={closeOverlays}
           className="overlay"
           role="dialog"
           aria-modal="true"
@@ -547,16 +589,16 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                 <CloseIcon />
               </button>
             </div>
-            <div className="lightbox-scroll">
+            <div className="lightbox-scroll" tabIndex={0}>
               <img src={lightbox.src} alt={lightbox.alt} />
             </div>
             <p className="lightbox-hint">Scroll or pinch to zoom in.</p>
           </div>
-        </div>
+        </dialog>
       ) : null}
 
       {shaOpen ? (
-        <div
+        <dialog ref={dialog} onCancel={closeOverlays}
           className="overlay"
           role="dialog"
           aria-modal="true"
@@ -567,7 +609,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             <div className="overlay-bar">
               <div>
                 <p className="eyebrow">Verify the download</p>
-                <h2 id={shaTitleId}>SHA256 checksums</h2>
+                <h2 id={shaTitleId}>SHA-256 checksums</h2>
               </div>
               <button
                 ref={closeBtnRef}
@@ -580,7 +622,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
               </button>
             </div>
             <p className="modal-lead">
-              {release.tag} · published {release.publishedLabel}. Check these after you download.
+              {release.tag} · published {release.publishedLabel}. Open PowerShell in your download folder. Run the command for your file and compare the hash. If it differs, do not run the file.
             </p>
 
             <HashRow
@@ -598,29 +640,23 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
               onCopy={() => onCopy("portable", release.portableSha256)}
             />
 
-            <div className="cmd-block">
-              <div className="cmd-head">
-                <span>PowerShell</span>
-                <button
-                  type="button"
-                  className="copy-btn"
-                  onClick={() => onCopy("ps", powershell)}
-                >
-                  <CopyIcon />
-                  {copied === "ps" ? "Copied" : "Copy"}
-                </button>
+            {[["Setup", powershellSetup], ["Portable", powershell]].map(([label, command]) => (
+              <div className="cmd-block" key={label}>
+                <div className="cmd-head">
+                  <span>PowerShell · {label}</span>
+                  <button type="button" className="copy-btn" aria-label={`Copy ${label} command`} onClick={() => onCopy(label, command)}>
+                    <CopyIcon />{copied === label ? "Copied" : "Copy"}
+                  </button>
+                </div>
+                <code>{command}</code>
               </div>
-              <code>{powershell}</code>
-              <p className="cmd-note">
-                Setup installer: <code>{powershellSetup}</code>
-              </p>
-            </div>
-
+            ))}
+            <p role="status">{feedback}</p>
             <a className="release-link" href={release.releaseUrl} target="_blank" rel="noreferrer">
               Open the {release.tag} GitHub Release
             </a>
           </div>
-        </div>
+        </dialog>
       ) : null}
     </>
   );
@@ -648,7 +684,7 @@ function HashRow({
       <div className="hash-value">
         <code>{hash || "See the GitHub Release for this version’s checksum."}</code>
         {hash ? (
-          <button type="button" className="copy-btn" onClick={onCopy}>
+          <button type="button" className="copy-btn" aria-label={`Copy ${label} checksum`} onClick={onCopy}>
             <CopyIcon />
             {copied ? "Copied" : "Copy"}
           </button>
