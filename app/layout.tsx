@@ -15,9 +15,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mayhem Notes — League builds & augment notes, minus the bloat",
+  title: "Mayhem Notes — League builds and augment guides for Windows",
   description:
-    "Live guides for ARAM Mayhem, ARAM, and Summoner's Rift. Zero ads, open source, ~170 MB RAM.",
+    "Live guides for ARAM Mayhem, ARAM, and Summoner's Rift. Free and open source for Windows.",
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     apple: [{ url: "/icon.svg" }],
@@ -35,11 +35,11 @@ export default function RootLayout({
       <head>
         <meta
           property="og:title"
-          content="Mayhem Notes — League builds & augment notes, minus the bloat"
+          content="Mayhem Notes — League builds and augment guides for Windows"
         />
         <meta
           property="og:description"
-          content="Live guides for ARAM Mayhem, ARAM, and Summoner's Rift. Zero ads, open source, ~170 MB RAM."
+          content="Live guides for ARAM Mayhem, ARAM, and Summoner's Rift. Free and open source for Windows."
         />
         <meta property="og:type" content="website" />
         <meta property="og:image" content="/og.jpg" />
@@ -49,11 +49,11 @@ export default function RootLayout({
         <meta name="twitter:card" content="summary_large_image" />
         <meta
           name="twitter:title"
-          content="Mayhem Notes — League builds & augment notes, minus the bloat"
+          content="Mayhem Notes — League builds and augment guides for Windows"
         />
         <meta
           name="twitter:description"
-          content="Live guides for ARAM Mayhem, ARAM, and Summoner's Rift. Zero ads, open source, ~170 MB RAM."
+          content="Live guides for ARAM Mayhem, ARAM, and Summoner's Rift. Free and open source for Windows."
         />
         <meta name="twitter:image" content="/og.jpg" />
         <meta name="theme-color" content="#0B0D12" />

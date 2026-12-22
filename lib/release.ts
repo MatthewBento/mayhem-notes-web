@@ -32,13 +32,13 @@ export const FALLBACK_RELEASE: ReleaseInfo = {
   setup: {
     name: "MayhemNotes-Setup-0.3.1.exe",
     size: 113670613,
-    sizeLabel: "108.4 MB",
+    sizeLabel: "108.4 MiB",
     url: `${RELEASES_URL}/download/v0.3.1/MayhemNotes-Setup-0.3.1.exe`,
   },
   portable: {
     name: "MayhemNotes-Portable-0.3.1.exe",
     size: 113463764,
-    sizeLabel: "108.2 MB",
+    sizeLabel: "108.2 MiB",
     url: `${RELEASES_URL}/download/v0.3.1/MayhemNotes-Portable-0.3.1.exe`,
   },
   setupSha256:
@@ -52,9 +52,9 @@ export const FALLBACK_RELEASE: ReleaseInfo = {
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "—";
   const mb = bytes / (1024 * 1024);
-  if (mb >= 10) return `${mb.toFixed(1)} MB`;
-  if (mb >= 1) return `${mb.toFixed(2)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  if (mb >= 10) return `${mb.toFixed(1)} MiB`;
+  if (mb >= 1) return `${mb.toFixed(2)} MiB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KiB`;
 }
 
 function formatDate(iso: string): string {
@@ -68,41 +68,50 @@ function formatDate(iso: string): string {
   });
 }
 
-function pickAsset(
-  assets: Array<{ name?: string; size?: number; browser_download_url?: string }>,
-  pattern: RegExp,
-): ReleaseAsset | null {
-  const match = assets.find((asset) => pattern.test(asset.name ?? ""));
-  if (!match?.name || !match.browser_download_url) return null;
-  const size = typeof match.size === "number" ? match.size : 0;
-  return {
-    name: match.name,
-    size,
-    sizeLabel: formatBytes(size),
-    url: match.browser_download_url,
-  };
+type Asset = { name: string; size: number; browser_download_url: string; digest?: string | null };
+type Published = {
+  tag_name: string;
+  published_at: string;
+  draft: boolean;
+  prerelease: boolean;
+  body?: string;
+  assets: Asset[];
+};
+
+function noteHash(body: string, name: string) {
+  const lines = body.split(/\r?\n/).map(line => line.replace(/[`*|]/g, " ").trim());
+  const matches = lines.filter(line => line.split(/[\s:]+/)[0] === name);
+  if (matches.length !== 1) return;
+  return matches[0].slice(name.length).match(/^[\s:]+(?:sha-?256[\s:]+)?([a-f\d]{64})$/i)?.[1];
 }
 
-function extractSha(body: string, fileName: string, kind: "setup" | "portable"): string | null {
-  if (!body) return null;
-  const escaped = fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const named = new RegExp(`${escaped}[^\\n]{0,240}?([a-fA-F0-9]{64})`, "i");
-  const namedMatch = body.match(named);
-  if (namedMatch?.[1]) return namedMatch[1].toLowerCase();
-
-  const kindPattern =
-    kind === "setup"
-      ? /(?:setup|installer)[^\n]{0,240}?([a-fA-F0-9]{64})/i
-      : /portable[^\n]{0,240}?([a-fA-F0-9]{64})/i;
-  const kindMatch = body.match(kindPattern);
-  if (kindMatch?.[1]) return kindMatch[1].toLowerCase();
-
-  const hashes = body.match(/\b[a-fA-F0-9]{64}\b/g) ?? [];
-  const picked = kind === "setup" ? hashes[0] : hashes[1];
-  if (picked) {
-    return picked.toLowerCase();
+export function parseRelease(data: Published): ReleaseInfo {
+  const { tag_name: tag, published_at: publishedAt } = data;
+  if (data.draft !== false || data.prerelease !== false || !/^v\d+\.\d+\.\d+$/.test(tag)
+      || !Number.isFinite(Date.parse(publishedAt)) || !Array.isArray(data.assets)) return FALLBACK_RELEASE;
+  const version = tag.slice(1);
+  function read(kind: "Setup" | "Portable") {
+    const name = `MayhemNotes-${kind}-${version}.exe`;
+    const url = `${RELEASES_URL}/download/${tag}/${name}`;
+    const matches = data.assets.filter(asset => asset?.name === name);
+    if (matches.length !== 1) return;
+    const { size, browser_download_url, digest } = matches[0];
+    if (browser_download_url !== url || !Number.isSafeInteger(size) || size <= 0) return;
+    const hash = digest == null ? noteHash(data.body ?? "", name)
+      : digest.match(/^sha256:([a-f\d]{64})$/i)?.[1];
+    if (!hash) return;
+    return { asset: { name, url, size, sizeLabel: formatBytes(size) }, hash: hash.toLowerCase() };
   }
-  return null;
+  const setup = read("Setup");
+  const portable = read("Portable");
+  if (!setup || !portable || setup.hash === portable.hash) return FALLBACK_RELEASE;
+  return {
+    tag, version, publishedAt, publishedLabel: formatDate(publishedAt),
+    releaseUrl: `${RELEASES_URL}/tag/${tag}`,
+    setup: setup.asset, portable: portable.asset,
+    setupSha256: setup.hash, portableSha256: portable.hash,
+    hashesFromRelease: true, source: "github",
+  };
 }
 
 export async function getLatestRelease(): Promise<ReleaseInfo> {
@@ -113,6 +122,7 @@ export async function getLatestRelease(): Promise<ReleaseInfo> {
         "User-Agent": "mayhemnotes-site",
         "X-GitHub-Api-Version": "2022-11-28",
       },
+      signal: AbortSignal.timeout(8000),
       next: { revalidate: 1800 },
     });
 
@@ -120,42 +130,7 @@ export async function getLatestRelease(): Promise<ReleaseInfo> {
       return FALLBACK_RELEASE;
     }
 
-    const data = (await response.json()) as {
-      tag_name?: string;
-      published_at?: string;
-      html_url?: string;
-      body?: string;
-      assets?: Array<{ name?: string; size?: number; browser_download_url?: string }>;
-    };
-
-    const tag = data.tag_name?.trim() || FALLBACK_RELEASE.tag;
-    const version = tag.replace(/^v/i, "");
-    const assets = Array.isArray(data.assets) ? data.assets : [];
-    const setup = pickAsset(assets, /setup.*\.exe$/i) ?? FALLBACK_RELEASE.setup;
-    const portable =
-      pickAsset(assets, /portable.*\.exe$/i) ?? FALLBACK_RELEASE.portable;
-
-    const parsedSetup = extractSha(data.body ?? "", setup.name, "setup");
-    const parsedPortable = extractSha(data.body ?? "", portable.name, "portable");
-    const useFallbackHashes = tag === FALLBACK_RELEASE.tag;
-    const setupSha256 =
-      parsedSetup ?? (useFallbackHashes ? FALLBACK_RELEASE.setupSha256 : "");
-    const portableSha256 =
-      parsedPortable ?? (useFallbackHashes ? FALLBACK_RELEASE.portableSha256 : "");
-
-    return {
-      tag,
-      version,
-      publishedAt: data.published_at || FALLBACK_RELEASE.publishedAt,
-      publishedLabel: formatDate(data.published_at || FALLBACK_RELEASE.publishedAt),
-      releaseUrl: data.html_url || `${RELEASES_URL}/tag/${tag}`,
-      setup,
-      portable,
-      setupSha256,
-      portableSha256,
-      hashesFromRelease: Boolean(parsedSetup && parsedPortable),
-      source: "github",
-    };
+    return parseRelease(await response.json());
   } catch {
     return FALLBACK_RELEASE;
   }
