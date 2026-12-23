@@ -11,9 +11,9 @@ export type ReleaseInfo = {
   publishedAt: string;
   publishedLabel: string;
   releaseUrl: string;
-  setup: ReleaseAsset;
+  setup: ReleaseAsset | null;
   portable: ReleaseAsset;
-  setupSha256: string;
+  setupSha256: string | null;
   portableSha256: string;
   hashesFromRelease: boolean;
   source: "github" | "fallback";
@@ -24,27 +24,21 @@ const RELEASES_URL = `https://github.com/${REPO}/releases`;
 const LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
 
 export const FALLBACK_RELEASE: ReleaseInfo = {
-  tag: "v0.3.1",
-  version: "0.3.1",
-  publishedAt: "2026-12-22T19:55:41Z",
-  publishedLabel: "Dec 22, 2026",
-  releaseUrl: `${RELEASES_URL}/tag/v0.3.1`,
-  setup: {
-    name: "MayhemNotes-Setup-0.3.1.exe",
-    size: 113670613,
-    sizeLabel: "108.4 MiB",
-    url: `${RELEASES_URL}/download/v0.3.1/MayhemNotes-Setup-0.3.1.exe`,
-  },
+  tag: "v0.6.3",
+  version: "0.6.3",
+  publishedAt: "2026-12-23T18:36:35Z",
+  publishedLabel: "Dec 23, 2026",
+  releaseUrl: `${RELEASES_URL}/tag/v0.6.3`,
+  setup: null,
   portable: {
-    name: "MayhemNotes-Portable-0.3.1.exe",
-    size: 113463764,
-    sizeLabel: "108.2 MiB",
-    url: `${RELEASES_URL}/download/v0.3.1/MayhemNotes-Portable-0.3.1.exe`,
+    name: "MayhemNotes-Portable-0.6.3.exe",
+    size: 91320014,
+    sizeLabel: "87.1 MiB",
+    url: `${RELEASES_URL}/download/v0.6.3/MayhemNotes-Portable-0.6.3.exe`,
   },
-  setupSha256:
-    "29bcf786aeb311f1a0fbe77cf7d6e199869b3cd28e91a8be1f441fd4d7b48b78",
+  setupSha256: null,
   portableSha256:
-    "60d7700fb65c838d24f293cf83f3ed732da705ce80c52b9eb8df6efbfc7b44c9",
+    "7a5ad24967bffe129cd9dfc52147411faa865ffc417648c68e53cf2c182a27e4",
   hashesFromRelease: false,
   source: "fallback",
 };
@@ -89,6 +83,10 @@ export function parseRelease(data: Published): ReleaseInfo {
   const { tag_name: tag, published_at: publishedAt } = data;
   if (data.draft !== false || data.prerelease !== false || !/^v\d+\.\d+\.\d+$/.test(tag)
       || !Number.isFinite(Date.parse(publishedAt)) || !Array.isArray(data.assets)) return FALLBACK_RELEASE;
+  const exeNames = data.assets
+    .map(asset => asset?.name)
+    .filter((name): name is string => typeof name === "string" && /^MayhemNotes-(Setup|Portable)-/.test(name));
+  if (exeNames.length > 0 && new Set(exeNames).size !== exeNames.length) return FALLBACK_RELEASE;
   const version = tag.slice(1);
   function read(kind: "Setup" | "Portable") {
     const name = `MayhemNotes-${kind}-${version}.exe`;
@@ -104,12 +102,12 @@ export function parseRelease(data: Published): ReleaseInfo {
   }
   const setup = read("Setup");
   const portable = read("Portable");
-  if (!setup || !portable || setup.hash === portable.hash) return FALLBACK_RELEASE;
+  if (!portable || (setup && setup.hash === portable.hash)) return FALLBACK_RELEASE;
   return {
     tag, version, publishedAt, publishedLabel: formatDate(publishedAt),
     releaseUrl: `${RELEASES_URL}/tag/${tag}`,
-    setup: setup.asset, portable: portable.asset,
-    setupSha256: setup.hash, portableSha256: portable.hash,
+    setup: setup?.asset ?? null, portable: portable.asset,
+    setupSha256: setup?.hash ?? null, portableSha256: portable.hash,
     hashesFromRelease: true, source: "github",
   };
 }

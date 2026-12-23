@@ -29,10 +29,18 @@ test('only explicit filenames associate note hashes',()=>{
   data.body=data.body.replace(/MayhemNotes-\S+/g,'');
   assert.equal(parseRelease(data),fallback);
 });
+test('portable-only release parses when Setup is absent',()=>{
+  const data=fixture();
+  data.assets=data.assets.filter(a=>a.name.includes('Portable'));
+  const r=parseRelease(data);
+  assert.equal(r.tag,'v1.2.3');
+  assert.equal(r.setup,null);
+  assert.equal(r.portableSha256,'b'.repeat(64));
+});
 for(const [label,change] of Object.entries({
-  missingSetup:d=>d.assets.shift(), missingPortable:d=>d.assets.pop(),
-  duplicate:d=>d.assets.push(d.assets[0]), wrongVersion:d=>d.tag_name='v1.2.4',
-  malformed:d=>d.assets[0].digest='sha256:abc', wrongURL:d=>d.assets[1].browser_download_url='https://example.com',
+  missingPortable:d=>d.assets.pop(),
+  duplicate:d=>d.assets.push(d.assets[1]), wrongVersion:d=>d.tag_name='v1.2.4',
+  malformed:d=>d.assets[1].digest='sha256:abc', wrongURL:d=>d.assets[1].browser_download_url='https://example.com',
   prerelease:d=>d.prerelease=true
 })) test(label,()=>{const d=fixture();change(d);assert.equal(parseRelease(d),fallback)});
 test('network errors and rate limits',async t=>{
@@ -45,9 +53,9 @@ test('failed lookup preserves the entire pinned snapshot', async t=>{
   t.mock.method(globalThis,'fetch',async()=>Response.json({draft:false, prerelease:false, assets:null}));
   const r=await getLatestRelease();
   assert.equal(r,fallback);
-  for(const kind of ['setup','portable']){
-    assert.ok(r[kind].url.endsWith('/'+r.tag+'/'+r[kind].name));
-    assert.ok(r[kind].name.endsWith('-'+r.version+'.exe'));
-    assert.match(r[kind+'Sha256'],/^[a-f0-9]{64}$/);
-  }
+  assert.ok(r.portable.url.endsWith('/'+r.tag+'/'+r.portable.name));
+  assert.ok(r.portable.name.endsWith('-'+r.version+'.exe'));
+  assert.match(r.portableSha256,/^[a-f0-9]{64}$/);
+  assert.equal(r.setup,null);
+  assert.equal(r.setupSha256,null);
 });

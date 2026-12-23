@@ -1145,6 +1145,27 @@ h1 em { color: var(--gold); font-style: normal; }
 .highlights h2 { font-size: 19px; }
 .highlights h2::before { content: ""; display: inline-block; width: 8px; height: 8px; transform: rotate(45deg); background: var(--gold); margin: 0 13px 3px 2px; }
 .highlights p { margin-top: 10px; color: var(--muted); line-height: 1.65; font-size: 15px; }
+.release-highlights {
+  padding-block: 0 42px;
+  border-top: 1px solid var(--line);
+  max-width: 720px;
+}
+.release-highlights h2 { font-size: 22px; margin-top: 8px; }
+.release-notes {
+  margin: 16px 0 12px;
+  padding-left: 1.15rem;
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: 15px;
+}
+.release-notes li + li { margin-top: 10px; }
+.release-notes code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--text);
+}
+.release-highlights > p a { color: var(--gold); text-decoration: none; }
+.release-highlights > p a:hover { text-decoration: underline; }
 .modal [role=status] { color: var(--gold); margin: 10px 16px; }
 .modal code { overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid #ffd887; outline-offset: 3px; }

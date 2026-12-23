@@ -120,7 +120,9 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
   const dialog = useRef<HTMLDialogElement>(null);
   const [feedback, setFeedback] = useState("");
   const powershell = `Get-FileHash .\\${release.portable.name} -Algorithm SHA256`;
-  const powershellSetup = `Get-FileHash .\\${release.setup.name} -Algorithm SHA256`;
+  const powershellSetup = release.setup
+    ? `Get-FileHash .\\${release.setup.name} -Algorithm SHA256`
+    : "";
 
   const closeOverlays = useCallback(() => {
     setLightbox(null);
@@ -179,6 +181,9 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
 
   const setupLabel = `Download for Windows (Setup)`;
   const portableLabel = `Portable (.exe)`;
+  const hasSetup = release.setup != null;
+  const primaryDownload = release.setup ?? release.portable;
+  const primaryLabel = hasSetup ? setupLabel : portableLabel;
 
   return (
     <>
@@ -200,7 +205,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             </a>
           </nav>
           <div className="nav-actions">
-            <a className="btn btn-sm btn-primary nav-dl" href={release.setup.url}>
+            <a className="btn btn-sm btn-primary nav-dl" href={primaryDownload.url}>
               <DownloadIcon />
               <span className="nav-dl-label">Download</span>
             </a>
@@ -243,21 +248,35 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
               <h1>Know what to build.<br /><em>Pick your augment.</em></h1>
               <p className="sub">Follow live builds for ARAM and Summoner&apos;s Rift. In ARAM Mayhem, match your augments to a Fun Build.</p>
               <div className="ctas">
-                <a className="btn btn-lg btn-primary" href={release.setup.url}>
+                <a className="btn btn-lg btn-primary" href={primaryDownload.url}>
                   <DownloadIcon />
-                  {setupLabel}
+                  {primaryLabel}
                 </a>
-                <a className="btn btn-lg btn-ghost" href={release.portable.url}>
-                  {portableLabel}
-                </a>
+                {hasSetup ? (
+                  <a className="btn btn-lg btn-ghost" href={release.portable.url}>
+                    {portableLabel}
+                  </a>
+                ) : (
+                  <a className="btn btn-lg btn-ghost" href={release.releaseUrl}>
+                    Release notes ↗
+                  </a>
+                )}
               </div>
               <ul className="dl-meta" aria-label="Download options">
-                <li>
-                  <strong>Setup</strong> · {release.setup.sizeLabel} · Recommended installer
-                </li>
+                {hasSetup ? (
+                  <li>
+                    <strong>Setup</strong> · {release.setup!.sizeLabel} · Recommended installer
+                  </li>
+                ) : null}
                 <li>
                   <strong>Portable</strong> · {release.portable.sizeLabel} · Run without installing
                 </li>
+                {!hasSetup ? (
+                  <li>
+                    <strong>Setup installer</strong> · Not published for {release.tag} ·{" "}
+                    <a href={releasesUrl}>Earlier releases</a>
+                  </li>
+                ) : null}
               </ul>
               <div className="meta">
                 <span>Windows 10/11</span><i />
@@ -276,6 +295,25 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             <div><h2>Live build path</h2><p>Go from starter items to your final six, with your next skill point highlighted.</p></div>
             <div><h2>Augment notes</h2><p>See which augments work with your champion’s Fun Builds in Mayhem.</p></div>
             <div><h2>Optional imports</h2><p>Choose whether to import runes, spells or item sets. All three start off.</p></div>
+          </div>
+          <div className="wrap release-highlights">
+            <div className="eyebrow">What&apos;s new</div>
+            <h2>In {release.tag}</h2>
+            <ul className="release-notes">
+              <li>
+                <strong>v0.6.3</strong> — Fixes stale <code>MN:</code> shop item sets after rapid ARAM bench swaps, and
+                keeps champ select aligned when swaps outpace the client.
+              </li>
+              <li>
+                <strong>v0.6.2</strong> — Fixes the live-game <strong>Players</strong> toggle snapping back to{" "}
+                <strong>Build</strong>.
+              </li>
+            </ul>
+            <p>
+              <a href={release.releaseUrl} target="_blank" rel="noreferrer">
+                Full release notes on GitHub ↗
+              </a>
+            </p>
           </div>
         </section>
 
@@ -395,18 +433,25 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             <div>
               <h2>Try it in your next Mayhem game.</h2>
               <p>
-                Free, no account. {release.tag} · Setup {release.setup.sizeLabel} · Portable{" "}
+                Free, no account. {release.tag}
+                {hasSetup ? ` · Setup ${release.setup!.sizeLabel}` : ""} · Portable{" "}
                 {release.portable.sizeLabel}. Close older copies from the tray first.
               </p>
             </div>
             <div className="ctas">
-              <a className="btn btn-lg btn-primary" href={release.setup.url}>
+              <a className="btn btn-lg btn-primary" href={primaryDownload.url}>
                 <DownloadIcon />
-                {setupLabel}
+                {primaryLabel}
               </a>
-              <a className="btn btn-lg btn-ghost" href={release.portable.url}>
-                {portableLabel}
-              </a>
+              {hasSetup ? (
+                <a className="btn btn-lg btn-ghost" href={release.portable.url}>
+                  {portableLabel}
+                </a>
+              ) : (
+                <a className="btn btn-lg btn-ghost" href={release.releaseUrl}>
+                  Release notes ↗
+                </a>
+              )}
             </div>
           </div>
         </section>
@@ -514,13 +559,15 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
               {release.tag} · published {release.publishedLabel}. Open PowerShell in your download folder. Run the command for your file and compare the hash. If it differs, do not run the file.
             </p>
 
-            <HashRow
-              label="Setup"
-              fileName={release.setup.name}
-              hash={release.setupSha256}
-              copied={copied === "setup"}
-              onCopy={() => onCopy("setup", release.setupSha256)}
-            />
+            {hasSetup ? (
+              <HashRow
+                label="Setup"
+                fileName={release.setup!.name}
+                hash={release.setupSha256 ?? ""}
+                copied={copied === "setup"}
+                onCopy={() => onCopy("setup", release.setupSha256!)}
+              />
+            ) : null}
             <HashRow
               label="Portable"
               fileName={release.portable.name}
@@ -529,7 +576,10 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
               onCopy={() => onCopy("portable", release.portableSha256)}
             />
 
-            {[["Setup", powershellSetup], ["Portable", powershell]].map(([label, command]) => (
+            {[
+              ...(hasSetup ? [["Setup", powershellSetup] as const] : []),
+              ["Portable", powershell] as const,
+            ].map(([label, command]) => (
               <div className="cmd-block" key={label}>
                 <div className="cmd-head">
                   <span>PowerShell · {label}</span>
