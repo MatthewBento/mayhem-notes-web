@@ -38,10 +38,11 @@ type LandingProps = {
   issuesUrl: string;
 };
 
-function BrandMark() {
+function BrandMark({ size = "md" }: { size?: "md" | "sm" }) {
+  const px = size === "sm" ? 28 : 32;
   return (
-    <span className="brand-mark" aria-hidden="true">
-      <img src="/icon.svg" alt="" width={18} height={18} />
+    <span className={`brand-mark brand-mark-${size}`} aria-hidden="true">
+      <img src="/icon.png" alt="" width={px} height={px} />
     </span>
   );
 }
@@ -201,9 +202,9 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             </a>
           </nav>
           <div className="nav-actions">
-            <a className="btn btn-sm btn-primary" href={release.setup.url}>
+            <a className="btn btn-sm btn-primary nav-dl" href={release.setup.url}>
               <DownloadIcon />
-              Download
+              <span className="nav-dl-label">Download</span>
             </a>
             <button
               type="button"
@@ -255,10 +256,14 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                   {portableLabel}
                 </a>
               </div>
-              <p className="dl-meta">
-                <strong>Setup</strong> · {release.setup.sizeLabel} · Recommended installer<br />
-                <strong>Portable</strong> · {release.portable.sizeLabel} · Run without installing
-              </p>
+              <ul className="dl-meta" aria-label="Download options">
+                <li>
+                  <strong>Setup</strong> · {release.setup.sizeLabel} · Recommended installer
+                </li>
+                <li>
+                  <strong>Portable</strong> · {release.portable.sizeLabel} · Run without installing
+                </li>
+              </ul>
               <div className="meta">
                 <span>Windows 10/11</span><i />
                 <button type="button" className="meta-link" onClick={() => setShaOpen(true)}>
