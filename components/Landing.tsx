@@ -301,13 +301,14 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             <h2>In {release.tag}</h2>
             <ul className="release-notes">
               <li>
+                <strong>v0.6.5</strong> — Fixes Live Game lobby mismatch during champ select: ignores stale Riot Live
+                Client Data (port <code>2999</code>) during pre-game phases and resets cached rosters on dodge or lobby
+                change (PR #28).
+              </li>
+              <li>
                 <strong>v0.6.4</strong> — <strong>Personal champion notes</strong> beside the guide in champ select (saved
                 locally per champion and mode), plus faster build switching when you swap back during a pending shop save (
                 <code>A → B → A</code>).
-              </li>
-              <li>
-                <strong>v0.6.3</strong> — Fixes stale <code>MN:</code> shop item sets after rapid ARAM bench swaps, and
-                keeps champ select aligned when swaps outpace the client.
               </li>
             </ul>
             <p>
