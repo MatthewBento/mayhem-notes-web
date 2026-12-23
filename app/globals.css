@@ -30,7 +30,6 @@ html {
 
 #top,
 #features,
-#modes,
 #trust,
 #faq,
 #download {
@@ -282,12 +281,6 @@ h2 {
   line-height: 1.15;
 }
 
-h3 {
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.18;
-}
-
 .hero {
   position: relative;
   overflow: hidden;
@@ -433,17 +426,6 @@ h3 {
     0 0 0 6px rgba(255, 255, 255, 0.025);
 }
 
-.modes {
-  padding: 96px 0 40px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.sec-head {
-  max-width: 640px;
-  margin-bottom: 64px;
-}
-
-.sec-head .eyebrow,
 .trust-head .eyebrow,
 .faq-head .eyebrow,
 .modal .eyebrow {
@@ -461,83 +443,9 @@ h3 {
   gap: 10px;
 }
 
-.sec-head h2 {
-  font-size: clamp(28px, 3vw, 36px);
-}
-
-.sec-head p {
-  font-size: 16px;
-  color: var(--muted);
-  margin-top: 14px;
-  line-height: 1.6;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: minmax(260px, 400px) 1fr;
-  gap: 72px;
-  align-items: center;
-  padding: 56px 0;
-  border-top: 1px solid var(--line);
-}
-
-.row.flip {
-  grid-template-columns: 1fr minmax(260px, 400px);
-}
-
-.row.flip .row-copy {
-  order: 2;
-}
-
-.row-copy .eyebrow {
-  color: #8b909c;
-  margin-bottom: 16px;
-}
-
-.row-copy .eyebrow .mono {
-  color: var(--gold);
-}
-
-.row-copy h3 {
-  font-size: clamp(24px, 2.4vw, 28px);
-}
-
-.row-copy > p {
-  font-size: 15.5px;
-  color: var(--muted);
-  line-height: 1.6;
-  margin: 14px 0 22px;
-}
-
-.row-copy ul {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  list-style: none;
-}
-
-.row-copy li {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: #c9cdd6;
-}
-
-.row-copy li svg {
-  flex: none;
-  margin-top: 4px;
-  color: var(--gold);
-}
-
-.row-media .shot {
-  border-radius: 12px;
-  box-shadow: var(--shadow), 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
 .trust {
   padding: 72px 0 80px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .trust-head {
@@ -915,15 +823,9 @@ footer {
 
 @media (max-width: 1100px) {
   .hero-in,
-  .row,
-  .row.flip,
   .faq-in {
     grid-template-columns: 1fr;
     gap: 32px;
-  }
-
-  .row.flip .row-copy {
-    order: 0;
   }
 
   .hero-stage {
@@ -978,7 +880,6 @@ footer {
 
   #top,
   #features,
-  #modes,
   #trust,
   #faq,
   #download {
@@ -1031,10 +932,6 @@ footer {
     text-align: center;
   }
 
-  .mobile-nav a:last-child {
-    grid-column: 1 / -1;
-  }
-
   .hero {
     padding: 24px 0 36px;
   }
@@ -1082,42 +979,6 @@ footer {
     font-size: 12px;
     margin-top: 8px;
     gap: 8px;
-  }
-
-  .modes {
-    padding: 40px 0 8px;
-  }
-
-  .sec-head {
-    margin-bottom: 20px;
-  }
-
-  .sec-head h2 {
-    font-size: 26px;
-  }
-
-  .sec-head p {
-    font-size: 15px;
-    margin-top: 10px;
-  }
-
-  .row {
-    padding: 28px 0;
-    gap: 18px;
-  }
-
-  .row-copy > p {
-    font-size: 14.5px;
-    margin: 10px 0 16px;
-  }
-
-  .row-copy li {
-    font-size: 14px;
-  }
-
-  .row-media .shot {
-    border-radius: 10px;
-    box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.07);
   }
 
   .trust {
