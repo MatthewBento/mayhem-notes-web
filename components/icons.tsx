@@ -24,24 +24,6 @@ export function GitHubIcon({ size = 15 }: { size?: number }) {
   );
 }
 
-export function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width="14"
-      height="14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m3.5 8.3 3 3 6-6.5" />
-    </svg>
-  );
-}
-
 export function CloseIcon() {
   return (
     <svg

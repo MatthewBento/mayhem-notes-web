@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ReleaseInfo } from "@/lib/release";
 import {
-  CheckIcon,
   CloseIcon,
   CopyIcon,
   DownloadIcon,
@@ -194,7 +193,6 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
           </a>
           <nav className="links" aria-label="Primary">
             <a href="#features">Features</a>
-            <a href="#modes">Modes</a>
             <a href="#trust">Trust &amp; FAQ</a>
             <a className="gh" href={githubUrl} target="_blank" rel="noreferrer">
               <GitHubIcon />
@@ -222,9 +220,6 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
           <div className="mobile-nav" id="mobile-nav">
             <a href="#features" onClick={() => setMenuOpen(false)}>
               Features
-            </a>
-            <a href="#modes" onClick={() => setMenuOpen(false)}>
-              Modes
             </a>
             <a href="#trust" onClick={() => setMenuOpen(false)}>
               Trust &amp; FAQ
@@ -281,116 +276,6 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             <div><h2>Live build path</h2><p>Go from starter items to your final six, with your next skill point highlighted.</p></div>
             <div><h2>Augment notes</h2><p>See which augments work with your champion’s Fun Builds in Mayhem.</p></div>
             <div><h2>Optional imports</h2><p>Choose whether to import runes, spells or item sets. All three start off.</p></div>
-          </div>
-        </section>
-        <section className="modes" id="modes">
-          <div className="wrap">
-            <div className="sec-head">
-              <div className="eyebrow">Game modes</div>
-              <h2>Mayhem, ARAM and Summoner’s Rift</h2>
-              <p>It detects your match and only shows builds for that mode.</p>
-            </div>
-
-            <div className="rows">
-              <article className="row">
-                <div className="row-copy">
-                  <div className="eyebrow">
-                    <span className="mono">01</span>ARAM Mayhem
-                  </div>
-                  <h3>Fun Builds for your augments.</h3>
-                  <p>
-                    Pick a Fun Build for your champion, see which augments it uses, and follow its Final Build and skill order.
-                  </p>
-                  <ul>
-                    <li>
-                      <CheckIcon />
-                      <span>Standard and Fun Builds from arammayhem.com</span>
-                    </li>
-                    <li>
-                      <CheckIcon />
-                      <span>Key augments marked on each Fun Build</span>
-                    </li>
-                    <li>
-                      <CheckIcon />
-                      <span>Six-item Final Build, plus other Fun Builds to swap to</span>
-                    </li>
-                    <li>
-                      <CheckIcon />
-                      <span>Augment notes right under the cards</span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="row-media">
-                  <ShotButton shot={SHOTS.mayhem} onOpen={setLightbox} />
-                </div>
-              </article>
-
-              <article className="row flip">
-                <div className="row-copy">
-                  <div className="eyebrow">
-                    <span className="mono">02</span>Summoner&apos;s Rift &amp; ARAM
-                  </div>
-                  <h3>Standard builds, kept separate.</h3>
-                  <p>
-                    Rift and standard ARAM use OP.GG builds, with U.GG as the backup. Rift builds never show up in ARAM.
-                  </p>
-                  <ul>
-                    <li>
-                      <CheckIcon />
-                      <span>Start items, situational items, and a 6-slot Final Build</span>
-                    </li>
-                    <li>
-                      <CheckIcon />
-                      <span>Runes, summoner spells, and shards</span>
-                    </li>
-                    <li>
-                      <CheckIcon />
-                      <span>Skill order from level 1 to 18, with your next point marked</span>
-                    </li>
-                    <li>
-                      <CheckIcon />
-                      <span>Lobby roster under Players</span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="row-media">
-                  <ShotButton shot={SHOTS.rift} onOpen={setLightbox} />
-                </div>
-              </article>
-
-              <article className="row">
-                <div className="row-copy">
-                  <div className="eyebrow">
-                    <span className="mono">03</span>Opt-in &amp; lightweight
-                  </div>
-                  <h3>Nothing changes unless you say so.</h3>
-                  <p>
-                    Rune, spell, and item set imports start off. Turn on only what you want. Your own pages and sets are never deleted.
-                  </p>
-                  <ul>
-                    <li>
-                      <CheckIcon />
-                      <span>League client writes are off by default</span>
-                    </li>
-                    <li>
-                      <CheckIcon />
-                      <span>Shows whether the League client is connected</span>
-                    </li>
-                    <li>
-                      <CheckIcon />
-                      <span>No account required</span>
-                    </li>
-                    <li>
-                      <CheckIcon />
-                      <span>Lives in the tray. Ctrl+Shift+M opens it</span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="row-media">
-                  <ShotButton shot={SHOTS.settings} onOpen={setLightbox} />
-                </div>
-              </article>
-            </div>
           </div>
         </section>
 
@@ -539,7 +424,6 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             </div>
             <div className="foot-links">
               <a href="#features">Features</a>
-              <a href="#modes">Modes</a>
               <a href="#trust">Trust &amp; FAQ</a>
               <a href={githubUrl} target="_blank" rel="noreferrer">
                 GitHub
