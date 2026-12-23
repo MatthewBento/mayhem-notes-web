@@ -1,4 +1,4 @@
-import { handleDiscordInteraction } from "@/lib/discord-disco";
+import { handleDiscordInteraction } from "@/lib/discord-tobias";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { handleDiscordInteraction, signWebhookBody } from "../lib/discord-disco.ts";
+import { handleDiscordInteraction, signWebhookBody } from "../lib/discord-tobias.ts";
 
 const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
 const publicKeyHex = Buffer.from(publicKey.export({ format: "jwk" }).x, "base64url").toString("hex");
@@ -12,7 +12,7 @@ function signedRequest(body, { signature, timestamp, key = privateKey } = {}) {
   const sig =
     signature ??
     crypto.sign(null, Buffer.from(ts + rawBody), key).toString("hex");
-  return new Request("http://localhost/api/discord/disco", {
+  return new Request("http://localhost/api/discord/tobias", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -23,7 +23,7 @@ function signedRequest(body, { signature, timestamp, key = privateKey } = {}) {
   });
 }
 
-function discoInteraction(overrides = {}) {
+function tobiasInteraction(overrides = {}) {
   return {
     type: 2,
     guild_id: "guild-1",
@@ -36,7 +36,7 @@ function discoInteraction(overrides = {}) {
       },
     },
     data: {
-      name: "disco",
+      name: "tobias",
       options: [
         { name: "idea", type: 3, value: "Add a dark mode toggle" },
         { name: "repo", type: 3, value: "mayhem-notes-web" },
@@ -71,17 +71,17 @@ test("channel allowlist rejects other channels", async () => {
   process.env.DISCORD_PUBLIC_KEY = publicKeyHex;
   process.env.DISCORD_ALLOWED_CHANNEL_ID = "dev-channel,other-dev";
   const response = await handleDiscordInteraction(
-    signedRequest(discoInteraction({ channel_id: "general" })),
+    signedRequest(tobiasInteraction({ channel_id: "general" })),
   );
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     type: 4,
-    data: { flags: 64, content: "Use /disco in the #dev channel." },
+    data: { flags: 64, content: "Use /tobias in the #dev channel." },
   });
   delete process.env.DISCORD_ALLOWED_CHANNEL_ID;
 });
 
-test("valid /disco forwards a signed payload and confirms to Discord", async (t) => {
+test("valid /tobias forwards a signed payload and confirms to Discord", async (t) => {
   process.env.DISCORD_PUBLIC_KEY = publicKeyHex;
   process.env.DISCORD_ALLOWED_CHANNEL_ID = "dev-channel";
   process.env.BOT_WEBHOOK_URL = "https://bot.example/webhook";
@@ -93,11 +93,11 @@ test("valid /disco forwards a signed payload and confirms to Discord", async (t)
     return new Response("ok", { status: 200 });
   });
 
-  const response = await handleDiscordInteraction(signedRequest(discoInteraction()));
+  const response = await handleDiscordInteraction(signedRequest(tobiasInteraction()));
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     type: 4,
-    data: { content: 'Sent to Disco for Matthew\'s approval: "Add a dark mode toggle"' },
+    data: { content: 'Sent to Tobias for Matthew\'s approval: "Add a dark mode toggle"' },
   });
 
   assert.equal(captured.url, "https://bot.example/webhook");
@@ -107,7 +107,7 @@ test("valid /disco forwards a signed payload and confirms to Discord", async (t)
   const payload = JSON.parse(captured.init.body);
   assert.deepEqual(payload, {
     source: "discord",
-    command: "disco",
+    command: "tobias",
     idea: "Add a dark mode toggle",
     repo: "mayhem-notes-web",
     requester: {
@@ -139,7 +139,7 @@ test("missing webhook config returns an ephemeral error", async () => {
   process.env.DISCORD_PUBLIC_KEY = publicKeyHex;
   delete process.env.BOT_WEBHOOK_URL;
   delete process.env.BOT_WEBHOOK_SECRET;
-  const response = await handleDiscordInteraction(signedRequest(discoInteraction()));
+  const response = await handleDiscordInteraction(signedRequest(tobiasInteraction()));
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.type, 4);

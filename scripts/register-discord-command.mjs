@@ -3,13 +3,13 @@ const botToken = process.env.DISCORD_BOT_TOKEN;
 const guildId = process.env.DISCORD_GUILD_ID;
 
 if (!applicationId || !botToken) {
-  console.error("Set DISCORD_APPLICATION_ID and DISCORD_BOT_TOKEN before registering /disco.");
+  console.error("Set DISCORD_APPLICATION_ID and DISCORD_BOT_TOKEN before registering /tobias.");
   process.exit(1);
 }
 
 const command = {
-  name: "disco",
-  description: "Send a build request to Disco for Matthew's approval",
+  name: "tobias",
+  description: "Send a build request to Tobias for Matthew's approval",
   options: [
     {
       name: "idea",
@@ -47,7 +47,7 @@ if (!response.ok) {
 
 console.log(
   guildId
-    ? `Registered /disco on guild ${guildId}.`
-    : "Registered /disco globally. Global commands can take up to an hour to appear.",
+    ? `Registered /tobias on guild ${guildId}.`
+    : "Registered /tobias globally. Global commands can take up to an hour to appear.",
 );
 console.log(body);

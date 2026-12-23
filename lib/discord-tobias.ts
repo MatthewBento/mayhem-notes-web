@@ -6,7 +6,7 @@ const DISCORD_CHANNEL_MESSAGE_WITH_SOURCE = 4;
 const EPHEMERAL = 64;
 const WEBHOOK_TIMEOUT_MS = 2500;
 const IDEA_PREVIEW_LIMIT = 120;
-const COMMAND_NAME = "disco";
+const COMMAND_NAME = "tobias";
 
 type DiscordUser = {
   id?: string;
@@ -171,14 +171,14 @@ export async function handleDiscordInteraction(req: Request) {
 
   const allowed = allowedChannelIds();
   if (allowed && !allowed.includes(interaction.channel_id ?? "")) {
-    return ephemeral("Use /disco in the #dev channel.");
+    return ephemeral("Use /tobias in the #dev channel.");
   }
 
   const idea =
     optionValue(interaction.data.options, ["idea"]) ||
     optionValue(interaction.data.options, ["message"]);
   if (!idea) {
-    return ephemeral("Please include an idea with /disco.");
+    return ephemeral("Please include an idea with /tobias.");
   }
 
   const repo = optionValue(interaction.data.options, ["repo"]) || null;
@@ -197,5 +197,5 @@ export async function handleDiscordInteraction(req: Request) {
     return ephemeral("Could not send this request for approval. Try again in a moment.");
   }
 
-  return reply(`Sent to Disco for Matthew's approval: "${truncateIdea(idea)}"`);
+  return reply(`Sent to Tobias for Matthew's approval: "${truncateIdea(idea)}"`);
 }

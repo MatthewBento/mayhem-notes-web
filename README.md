@@ -18,15 +18,15 @@ npm run build
 npm start
 ```
 
-## Discord `/disco`
+## Discord `/tobias`
 
-`POST /api/discord/disco` is the Discord Interactions endpoint for Disco. In `#dev`, `/disco <idea>` forwards a signed payload to Disco for Matthew's approval.
+`POST /api/discord/tobias` is the Discord Interactions endpoint for Tobias. In `#dev`, `/tobias <idea>` forwards a signed payload to Tobias for Matthew's approval.
 
 Set these environment variables on the site:
 
 - `DISCORD_PUBLIC_KEY` — Discord application public key (hex)
-- `DISCORD_ALLOWED_CHANNEL_ID` — optional comma-separated channel IDs; when set, `/disco` is limited to those channels
-- `BOT_WEBHOOK_URL` — Disco approval webhook
+- `DISCORD_ALLOWED_CHANNEL_ID` — optional comma-separated channel IDs; when set, `/tobias` is limited to those channels
+- `BOT_WEBHOOK_URL` — Tobias approval webhook
 - `BOT_WEBHOOK_SECRET` — HMAC secret for `X-Rosco-Signature`
 
 Register the slash command with `DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`, and optional `DISCORD_GUILD_ID`:
@@ -35,7 +35,7 @@ Register the slash command with `DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`, a
 node scripts/register-discord-command.mjs
 ```
 
-Point the Discord application's Interactions Endpoint URL at `https://<your-domain>/api/discord/disco`.
+Point the Discord application's Interactions Endpoint URL at `https://<your-domain>/api/discord/tobias`.
 
 ## Release checks
 
