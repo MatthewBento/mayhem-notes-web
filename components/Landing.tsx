@@ -301,12 +301,13 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             <h2>In {release.tag}</h2>
             <ul className="release-notes">
               <li>
-                <strong>v0.6.3</strong> — Fixes stale <code>MN:</code> shop item sets after rapid ARAM bench swaps, and
-                keeps champ select aligned when swaps outpace the client.
+                <strong>v0.6.4</strong> — <strong>Personal champion notes</strong> beside the guide in champ select (saved
+                locally per champion and mode), plus faster build switching when you swap back during a pending shop save (
+                <code>A → B → A</code>).
               </li>
               <li>
-                <strong>v0.6.2</strong> — Fixes the live-game <strong>Players</strong> toggle snapping back to{" "}
-                <strong>Build</strong>.
+                <strong>v0.6.3</strong> — Fixes stale <code>MN:</code> shop item sets after rapid ARAM bench swaps, and
+                keeps champ select aligned when swaps outpace the client.
               </li>
             </ul>
             <p>
