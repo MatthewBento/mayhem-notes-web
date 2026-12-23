@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-The homepage reads the latest GitHub Release for version, download URLs, file sizes, and SHA256 hashes, and falls back to the verified `v0.3.1` values if GitHub is unavailable.
+The homepage reads the latest GitHub Release for version, download URLs, file sizes, and SHA256 hashes, and falls back to the verified `v0.6.3` portable build if GitHub is unavailable. Recent tags may ship portable-only; when a matching Setup installer is on the release, both downloads are shown.
 
 ## Build
 
@@ -42,8 +42,9 @@ Point the Discord application's Interactions Endpoint URL at `https://<your-doma
 Run `node --test tests/release.mjs` with Node 24. Before updating the saved
 release, compare both exact filenames, tag, publication time, byte sizes and
 SHA-256 values with the published application release. Update the whole
-snapshot together. The live lookup requires both versioned GitHub URLs and
-asset digests (or unambiguous filename-first hashes when digests are absent).
+snapshot together. The live lookup requires a verified portable asset (versioned
+GitHub URL plus digest or unambiguous filename-first hash when digests are
+absent). A matching Setup installer on the same tag is included when present.
 Incomplete results show the labelled saved release. Verify both links and
 PowerShell commands in the browser. Check the screenshot and checksum dialogs
 with Tab, Shift+Tab and Escape on desktop and mobile.
