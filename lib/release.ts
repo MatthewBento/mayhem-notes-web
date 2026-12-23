@@ -24,21 +24,21 @@ const RELEASES_URL = `https://github.com/${REPO}/releases`;
 const LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
 
 export const FALLBACK_RELEASE: ReleaseInfo = {
-  tag: "v0.6.3",
-  version: "0.6.3",
-  publishedAt: "2026-12-23T18:36:35Z",
+  tag: "v0.6.4",
+  version: "0.6.4",
+  publishedAt: "2026-12-23T20:28:42Z",
   publishedLabel: "Dec 23, 2026",
-  releaseUrl: `${RELEASES_URL}/tag/v0.6.3`,
+  releaseUrl: `${RELEASES_URL}/tag/v0.6.4`,
   setup: null,
   portable: {
-    name: "MayhemNotes-Portable-0.6.3.exe",
-    size: 91320014,
+    name: "MayhemNotes-Portable-0.6.4.exe",
+    size: 91324989,
     sizeLabel: "87.1 MiB",
-    url: `${RELEASES_URL}/download/v0.6.3/MayhemNotes-Portable-0.6.3.exe`,
+    url: `${RELEASES_URL}/download/v0.6.4/MayhemNotes-Portable-0.6.4.exe`,
   },
   setupSha256: null,
   portableSha256:
-    "7a5ad24967bffe129cd9dfc52147411faa865ffc417648c68e53cf2c182a27e4",
+    "4ab5d357b45c76ab7c70dbdf46448612ac12290ba4f929d0a80b68cf1afb079b",
   hashesFromRelease: false,
   source: "fallback",
 };
