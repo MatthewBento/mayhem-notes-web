@@ -301,6 +301,13 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             <h2>In {release.tag}</h2>
             <ul className="release-notes">
               <li>
+                <strong>v0.6.6</strong> — Performance pass: rechecks game focus every 200 ms so the overlay returns
+                faster after clicking back into League, reads client data in parallel, and shows the champion lobby
+                before slow builds finish (PR #35). Also adds the <strong>Year in LoL</strong> recaps tab, fixes the
+                lobby mismatch, cleans up the desktop UI, and keeps personal notes intact across champion swaps (PRs
+                #30–#34).
+              </li>
+              <li>
                 <strong>v0.6.5</strong> — Fixes Live Game lobby mismatch during champ select: ignores stale Riot Live
                 Client Data (port <code>2999</code>) during pre-game phases and resets cached rosters on dodge or lobby
                 change (PR #28).

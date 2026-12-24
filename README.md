@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-The homepage reads the latest GitHub Release for version, download URLs, file sizes, and SHA256 hashes, and falls back to the verified `v0.6.5` portable build if GitHub is unavailable. Recent tags may ship portable-only; when a matching Setup installer is on the release, both downloads are shown.
+The homepage reads the latest GitHub Release for version, download URLs, file sizes, and SHA256 hashes, and falls back to the verified `v0.6.6` portable build if GitHub is unavailable. Recent tags may ship portable-only; when a matching Setup installer is on the release, both downloads are shown.
 
 ## Build
 
