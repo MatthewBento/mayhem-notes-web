@@ -62,7 +62,7 @@ function ShotButton({
       onClick={() => onOpen(shot)}
       aria-label={`View full screenshot: ${shot.alt}`}
     >
-      <img src={shot.src} alt={shot.alt} width={1362} height={882} />
+      <img src={shot.src} alt={shot.alt} width={2720} height={1760} />
     </button>
   );
 }
