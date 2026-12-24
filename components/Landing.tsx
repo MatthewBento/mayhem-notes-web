@@ -26,7 +26,7 @@ const SHOTS = {
   },
   settings: {
     src: "/settings_tab.png",
-    alt: "Mayhem Notes Settings tab with League client writes switched off",
+    alt: "Mayhem Notes Settings tab",
   },
 } as const;
 
@@ -246,7 +246,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                 {release.source === "fallback" ? "Saved release · " : ""}{release.tag} · Release notes ↗
               </a>
               <h1>Know what to build.<br /><em>Pick your augment.</em></h1>
-              <p className="sub">Follow live builds for ARAM and Summoner&apos;s Rift. In ARAM Mayhem, match your augments to a Fun Build.</p>
+              <p className="sub">A free Windows companion for ARAM Mayhem and Summoner&apos;s Rift. Builds, augments and your own notes, right next to champ select.</p>
               <div className="ctas">
                 <a className="btn btn-lg btn-primary" href={primaryDownload.url}>
                   <DownloadIcon />
@@ -271,12 +271,6 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                 <li>
                   <strong>Portable</strong> · {release.portable.sizeLabel} · Run without installing
                 </li>
-                {!hasSetup ? (
-                  <li>
-                    <strong>Setup installer</strong> · Not published for {release.tag} ·{" "}
-                    <a href={releasesUrl}>Earlier releases</a>
-                  </li>
-                ) : null}
               </ul>
               <div className="meta">
                 <span>Windows 10/11</span><i />
@@ -292,30 +286,24 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
 
         <section className="overview" id="features" aria-label="Features">
           <div className="wrap highlights">
-            <div><h2>Live build path</h2><p>Go from starter items to your final six, with your next skill point highlighted.</p></div>
-            <div><h2>Augment notes</h2><p>See which augments work with your champion’s Fun Builds in Mayhem.</p></div>
-            <div><h2>Optional imports</h2><p>Choose whether to import runes, spells or item sets. All three start off.</p></div>
+            <div><h2>Live Game</h2><p>Spots champ select and your match on its own. Builds, runes, spells, augment grades, the lobby and your champ notes.</p></div>
+            <div><h2>Fun Builds</h2><p>Browse Mayhem Fun Builds by champion or augment.</p></div>
+            <div><h2>History and recaps</h2><p>Match History and Year in LoL recaps, plus an in-game overlay that hides when you tab out of League.</p></div>
           </div>
           <div className="wrap release-highlights">
             <div className="eyebrow">What&apos;s new</div>
             <h2>In {release.tag}</h2>
             <ul className="release-notes">
               <li>
-                <strong>v0.6.6</strong> — Performance pass: rechecks game focus every 200 ms so the overlay returns
-                faster after clicking back into League, reads client data in parallel, and shows the champion lobby
-                before slow builds finish (PR #35). Also adds the <strong>Year in LoL</strong> recaps tab, fixes the
-                lobby mismatch, cleans up the desktop UI, and keeps personal notes intact across champion swaps (PRs
-                #30–#34).
+                <strong>v0.6.6</strong> — Faster overlay and lobby loading, a new <strong>Year in LoL</strong> recaps
+                tab, a cleaner desktop UI, and personal notes that stick to the right champion.
               </li>
               <li>
-                <strong>v0.6.5</strong> — Fixes Live Game lobby mismatch during champ select: ignores stale Riot Live
-                Client Data (port <code>2999</code>) during pre-game phases and resets cached rosters on dodge or lobby
-                change (PR #28).
+                <strong>v0.6.5</strong> — Fixed Live Game showing the wrong lobby during champ select.
               </li>
               <li>
-                <strong>v0.6.4</strong> — <strong>Personal champion notes</strong> beside the guide in champ select (saved
-                locally per champion and mode), plus faster build switching when you swap back during a pending shop save (
-                <code>A → B → A</code>).
+                <strong>v0.6.4</strong> — <strong>Personal champion notes</strong> next to your guide in champ select,
+                saved per champion and mode.
               </li>
             </ul>
             <p>
@@ -373,7 +361,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                 </div>
                 <div>
                   <h4>Windows SmartScreen</h4>
-                  <p>Windows may warn about unsigned builds. Verify your file before opening it.</p>
+                  <p>The app is unsigned, so Windows may warn you the first time you run it.</p>
                 </div>
               </div>
               <div className="t-item">
@@ -409,24 +397,21 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
               <div className="q">
                 <h4>Why does Windows show an unknown publisher?</h4>
                 <p>
-                  Mayhem Notes is unsigned. Download from the official GitHub release and compare the file’s{" "}
+                  Mayhem Notes is a small indie app and isn&apos;t code-signed. You can check your download against its{" "}
                   <button type="button" className="inline-link" onClick={() => setShaOpen(true)}>SHA-256 checksum</button>.
-                  If it differs, don’t run the file. A match confirms file integrity, not safety.
                 </p>
               </div>
               <div className="q">
                 <h4>What happens when a new patch comes out?</h4>
                 <p>
-                  Stats refresh at launch and every 24 hours. The dot by the patch turns gold
-                  when a newer patch is out.
+                  Stats refresh when you launch the app and once a day after that.
                 </p>
               </div>
               <div className="q">
                 <h4>Can this get my account banned?</h4>
                 <p>
-                  It reads Riot&apos;s local client APIs and never touches game memory. It won&apos;t
-                  pick, ban, lock in, or ready up, and client writes stay off until you turn them on.
-                  No third-party tool can promise more than that.
+                  It reads Riot&apos;s local client and never touches game memory. It won&apos;t pick, ban,
+                  lock in or ready up, and it won&apos;t change your runes or items unless you turn imports on.
                 </p>
               </div>
               <div className="q">
@@ -444,7 +429,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
               <p>
                 Free, no account. {release.tag}
                 {hasSetup ? ` · Setup ${release.setup!.sizeLabel}` : ""} · Portable{" "}
-                {release.portable.sizeLabel}. Close older copies from the tray first.
+                {release.portable.sizeLabel}
               </p>
             </div>
             <div className="ctas">
@@ -474,7 +459,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                 <BrandMark />
                 <span>Mayhem Notes</span>
               </a>
-              <p>League builds and augment notes for Windows.</p>
+              <p>Builds and augment notes for League of Legends.</p>
             </div>
             <div className="foot-links">
               <a href="#features">Features</a>
@@ -565,7 +550,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
               </button>
             </div>
             <p className="modal-lead">
-              {release.tag} · published {release.publishedLabel}. Open PowerShell in your download folder. Run the command for your file and compare the hash. If it differs, do not run the file.
+              {release.tag} · published {release.publishedLabel}. Open PowerShell in your download folder, run the command for your file, and compare the hash.
             </p>
 
             {hasSetup ? (
