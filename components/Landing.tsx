@@ -179,7 +179,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
     }
   };
 
-  const setupLabel = `Download for Windows (Setup)`;
+  const setupLabel = `Download for Windows`;
   const portableLabel = `Portable (.exe)`;
   const hasSetup = release.setup != null;
   const primaryDownload = release.setup ?? release.portable;
