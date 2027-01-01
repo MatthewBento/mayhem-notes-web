@@ -1270,3 +1270,196 @@ h1 em { color: var(--gold); font-style: normal; }
     justify-content: center;
   }
 }
+
+
+/* 0.8.0 Showcase frame, tidy meta, 4-card features, animated lightbox */
+.meta-tidy {
+  margin-top: 14px;
+  gap: 10px;
+  font-size: 12px;
+  color: #7c8291;
+}
+
+.meta-tidy .meta-link {
+  color: #9ba0ac;
+}
+
+.showcase-frame {
+  border-radius: 14px;
+  background: #10131a;
+  box-shadow:
+    0 24px 70px -24px rgba(0, 0, 0, 0.8),
+    0 10px 45px -20px rgba(226, 183, 91, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.showcase-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.showcase-bar .views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+
+.showcase-bar .views button {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: #8f96a6;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.showcase-bar .views button:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.showcase-bar .views button[aria-selected="true"] {
+  background: rgba(226, 183, 91, 0.14);
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(226, 183, 91, 0.28);
+}
+
+.showcase-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color: #9ba0ac;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.showcase-expand:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.showcase-frame .hero-shot {
+  border-radius: 0;
+  box-shadow: none;
+  aspect-ratio: 16 / 10;
+  background: #0d1016;
+  display: block;
+}
+
+.hero-shot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  animation: shotSwap 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.showcase-foot {
+  padding: 9px 14px;
+  font-size: 12px;
+  color: #8b909c;
+  background: rgba(0, 0, 0, 0.22);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.highlights-4 {
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 24px !important;
+}
+
+@media (max-width: 1020px) {
+  .highlights-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .highlights-4 {
+    grid-template-columns: 1fr !important;
+  }
+  .showcase-expand span {
+    display: none;
+  }
+}
+
+.lightbox-kicker {
+  font-size: 11px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold) !important;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+@keyframes shotSwap {
+  from { opacity: 0.35; transform: scale(0.99); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; backdrop-filter: blur(0px); }
+  to { opacity: 1; backdrop-filter: blur(6px); }
+}
+
+@keyframes overlayFadeOut {
+  from { opacity: 1; backdrop-filter: blur(6px); }
+  to { opacity: 0; backdrop-filter: blur(0px); }
+}
+
+@keyframes lightboxPopIn {
+  from { opacity: 0; transform: scale(0.94) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes lightboxPopOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.96) translateY(6px); }
+}
+
+.overlay-animated {
+  backdrop-filter: blur(6px);
+  animation: overlayFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.overlay-animated.is-closing {
+  animation: overlayFadeOut 170ms ease-in both;
+}
+
+.lightbox-animated {
+  animation: lightboxPopIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lightbox-animated.is-closing {
+  animation: lightboxPopOut 170ms ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-shot-img,
+  .overlay-animated,
+  .overlay-animated.is-closing,
+  .lightbox-animated,
+  .lightbox-animated.is-closing {
+    animation: none !important;
+    transition: none !important;
+  }
+}
