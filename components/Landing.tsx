@@ -12,23 +12,40 @@ import {
 
 type Shot = {
   src: string;
+  label: string;
   alt: string;
+  caption: string;
 };
 
 const SHOTS = {
-  mayhem: {
-    src: "/live_game_aram_mayhem_singed.png",
-    alt: "Mayhem Notes live game guide for Singed in ARAM Mayhem",
+  leaderboards: {
+    src: "/screenshots/leaderboards-080.png",
+    label: "Leaderboards",
+    alt: "Mayhem Notes 0.8.0 Leaderboards showing ARAM Mayhem champion tiers and win rates",
+    caption: "Live ARAM Mayhem tier lists for Champions, Augments, Items, and Builds",
   },
-  rift: {
-    src: "/live_game_sr_master_yi.png",
-    alt: "Mayhem Notes live game guide for Master Yi on Summoner's Rift",
+  players: {
+    src: "/screenshots/players-080.png",
+    label: "Live Game",
+    alt: "Mayhem Notes 0.8.0 Live Game Players lobby with likely duo portrait chips and avoid buttons",
+    caption: "Lobby scout with visual likely-duo portrait chips, ranks, and avoid alerts",
   },
-  settings: {
-    src: "/settings_tab.png",
-    alt: "Mayhem Notes Settings tab",
+  funBuilds: {
+    src: "/screenshots/fun-builds-080.png",
+    label: "Fun Builds",
+    alt: "Mayhem Notes 0.8.0 Fun Builds with structured mechanics and augment icons",
+    caption: "62 audited Mayhem builds with structured mechanics and play patterns",
+  },
+  history: {
+    src: "/screenshots/history-080.png",
+    label: "History",
+    alt: "Mayhem Notes 0.8.0 Match History showing KDA, win/loss stats, and item icons",
+    caption: "Local match history with full KDA, item builds, and augment tracking",
   },
 } as const;
+
+type ShotKey = keyof typeof SHOTS;
+const SHOT_KEYS: ShotKey[] = ["leaderboards", "players", "funBuilds", "history"];
 
 type LandingProps = {
   release: ReleaseInfo;
@@ -46,24 +63,11 @@ function BrandMark({ size = "md" }: { size?: "md" | "sm" }) {
   );
 }
 
-function ShotButton({
-  shot,
-  className,
-  onOpen,
-}: {
-  shot: Shot;
-  className?: string;
-  onOpen: (shot: Shot) => void;
-}) {
+function ExpandIcon() {
   return (
-    <button
-      type="button"
-      className={`shot ${className ?? ""}`}
-      onClick={() => onOpen(shot)}
-      aria-label={`View full screenshot: ${shot.alt}`}
-    >
-      <img src={shot.src} alt={shot.alt} width={2720} height={1760} />
-    </button>
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9.2 6.8M2.5 13.5l4.3-4.3" />
+    </svg>
   );
 }
 
@@ -92,18 +96,55 @@ async function copyText(value: string) {
 }
 
 function Gallery({ onOpen }: { onOpen: (shot: Shot) => void }) {
-  const [view, setView] = useState<keyof typeof SHOTS>("mayhem");
+  const [view, setView] = useState<ShotKey>("leaderboards");
+  const active = SHOTS[view];
   return (
     <div className="hero-stage">
-      <div className="views" role="group" aria-label="App screenshots">
-        {(["mayhem", "rift", "settings"] as const).map((key, i) => (
-          <button key={key} aria-pressed={view === key} onClick={() => setView(key)}>
-            {["ARAM Mayhem", "Rift", "Settings"][i]}
+      <div className="showcase-frame">
+        <div className="showcase-bar">
+          <div className="views" role="tablist" aria-label="App screenshots">
+            {SHOT_KEYS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={view === key}
+                onClick={() => setView(key)}
+              >
+                {SHOTS[key].label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="showcase-expand"
+            onClick={() => onOpen(active)}
+            aria-label={`View full screenshot: ${active.alt}`}
+            title="View full screenshot"
+          >
+            <ExpandIcon />
+            <span>Full size</span>
           </button>
-        ))}
+        </div>
+        <button
+          type="button"
+          className="shot hero-shot"
+          onClick={() => onOpen(active)}
+          aria-label={`View full screenshot: ${active.alt}`}
+        >
+          <img
+            key={active.src}
+            src={active.src}
+            alt={active.alt}
+            width={2560}
+            height={1600}
+            className="hero-shot-img"
+          />
+        </button>
+        <div className="showcase-foot">
+          <span>{active.caption}</span>
+        </div>
       </div>
-      <ShotButton shot={SHOTS[view]} className="hero-shot" onOpen={onOpen} />
-      <button className="expand" onClick={() => onOpen(SHOTS[view])}>⤢ View full screenshot</button>
     </div>
   );
 }
@@ -111,11 +152,13 @@ function Gallery({ onOpen }: { onOpen: (shot: Shot) => void }) {
 export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightbox, setLightbox] = useState<Shot | null>(null);
+  const [lightboxClosing, setLightboxClosing] = useState(false);
   const [shaOpen, setShaOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const shaTitleId = useId();
   const lightboxTitleId = useId();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
 
   const dialog = useRef<HTMLDialogElement>(null);
   const [feedback, setFeedback] = useState("");
@@ -124,15 +167,49 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
     ? `Get-FileHash .\\${release.setup.name} -Algorithm SHA256`
     : "";
 
+  const openLightbox = useCallback((shot: Shot) => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setLightboxClosing(false);
+    setLightbox(shot);
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    if (!lightbox || lightboxClosing) return;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setLightbox(null);
+      setLightboxClosing(false);
+      return;
+    }
+    setLightboxClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setLightbox(null);
+      setLightboxClosing(false);
+      closeTimerRef.current = null;
+    }, 170);
+  }, [lightbox, lightboxClosing]);
+
   const closeOverlays = useCallback(() => {
-    setLightbox(null);
+    if (lightbox) closeLightbox();
     setShaOpen(false);
     setMenuOpen(false);
+  }, [lightbox, closeLightbox]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeOverlays();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeOverlays();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -151,7 +228,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
     if (!modal) return;
     const trigger = document.activeElement;
     setFeedback("");
-    modal.showModal();
+    if (!modal.open) modal.showModal();
     closeBtnRef.current?.focus();
     const trap = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
@@ -165,7 +242,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
     modal.addEventListener("keydown", trap);
     return () => {
       modal.removeEventListener("keydown", trap);
-      modal.close();
+      if (modal.open) modal.close();
       if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
     };
   }, [lightbox, shaOpen]);
@@ -246,7 +323,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                 {release.source === "fallback" ? "Saved release · " : ""}{release.tag} · Release notes ↗
               </a>
               <h1>Know what to build.<br /><em>Pick your augment.</em></h1>
-              <p className="sub">A free Windows companion for ARAM Mayhem and Summoner&apos;s Rift. Builds, augments and your own notes, right next to champ select.</p>
+              <p className="sub">A free Windows companion for ARAM Mayhem and Summoner&apos;s Rift. Live leaderboards, builds, augments, and lobby scouting right next to champ select.</p>
               <div className="ctas">
                 <a className="btn btn-lg btn-primary" href={primaryDownload.url}>
                   <DownloadIcon />
@@ -262,48 +339,64 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
                   </a>
                 )}
               </div>
-              <ul className="dl-meta" aria-label="Download options">
-                {hasSetup ? (
-                  <li>
-                    <strong>Setup</strong> · {release.setup!.sizeLabel} · Recommended installer
-                  </li>
-                ) : null}
-                <li>
-                  <strong>Portable</strong> · {release.portable.sizeLabel} · Run without installing
-                </li>
-              </ul>
-              <div className="meta">
-                <span>Windows 10/11</span><i />
+              <div className="meta meta-tidy" aria-label="Download details">
+                <span>Windows 10/11</span>
+                <i />
+                <span>
+                  {hasSetup
+                    ? `Setup ${release.setup!.sizeLabel} · Portable ${release.portable.sizeLabel}`
+                    : `Portable ${release.portable.sizeLabel}`}
+                </span>
+                <i />
                 <button type="button" className="meta-link" onClick={() => setShaOpen(true)}>
-                  Verify download (SHA-256)
+                  SHA-256
                 </button>
               </div>
-              {release.source === "fallback" && <p className="dl-meta">Latest release unavailable. Showing saved downloads from {release.publishedLabel}. <a href={releasesUrl}>Check GitHub</a></p>}
+              {release.source === "fallback" && (
+                <p className="dl-meta">
+                  Latest release unavailable. Showing saved downloads from {release.publishedLabel}.{" "}
+                  <a href={releasesUrl}>Check GitHub</a>
+                </p>
+              )}
             </div>
-            <Gallery onOpen={setLightbox} />
+            <Gallery onOpen={openLightbox} />
           </div>
         </section>
 
         <section className="overview" id="features" aria-label="Features">
-          <div className="wrap highlights">
-            <div><h2>Live Game</h2><p>Spots champ select and your match on its own. Builds, runes, spells, augment grades, the lobby and your champ notes.</p></div>
-            <div><h2>Fun Builds</h2><p>Browse Mayhem Fun Builds by champion or augment.</p></div>
-            <div><h2>History and recaps</h2><p>Match History and Year in LoL recaps, plus an in-game overlay that hides when you tab out of League.</p></div>
+          <div className="wrap highlights highlights-4">
+            <div>
+              <h2>Leaderboards</h2>
+              <p>Live ARAM Mayhem rankings for Champions, Augments, Items, and Builds with tiers, win rates, and pick rates.</p>
+            </div>
+            <div>
+              <h2>Live Game</h2>
+              <p>Spots champ select and your match automatically. Builds, runes, spells, augment grades, likely duo chips, and avoid alerts.</p>
+            </div>
+            <div>
+              <h2>Fun Builds</h2>
+              <p>62 audited Mayhem builds with structured mechanics, play patterns, and live augment and item icons.</p>
+            </div>
+            <div>
+              <h2>History &amp; Overlay</h2>
+              <p>Local match history with full KDA, items, and augments, plus an in-game overlay that hides when you tab out of League.</p>
+            </div>
           </div>
           <div className="wrap release-highlights">
             <div className="eyebrow">What&apos;s new</div>
             <h2>In {release.tag}</h2>
             <ul className="release-notes">
               <li>
-                <strong>v0.6.6</strong> — Faster overlay and lobby loading, a new <strong>Year in LoL</strong> recaps
-                tab, a cleaner desktop UI, and personal notes that stick to the right champion.
+                <strong>Leaderboards</strong> — New section ranking ARAM Mayhem Champions, Augments, Items, and Builds best to worst with live auto-refreshing data.
               </li>
               <li>
-                <strong>v0.6.5</strong> — Fixed Live Game showing the wrong lobby during champ select.
+                <strong>Likely duo revamp</strong> — Visual linked champion portrait chips with games-together badges for both teams in Live Game &gt; Players.
               </li>
               <li>
-                <strong>v0.6.4</strong> — <strong>Personal champion notes</strong> next to your guide in champ select,
-                saved per champion and mode.
+                <strong>Fun Builds overhaul</strong> — Audited and rewrote all 62 builds against live Mayhem rules in a clean Hook / How it works / Play pattern format.
+              </li>
+              <li>
+                <strong>UI &amp; Skins polish</strong> — Item icons for component order, fixed Live header height, shimmer loading skeletons and smooth fullscreen viewer for Skins.
               </li>
             </ul>
             <p>
@@ -404,7 +497,7 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
               <div className="q">
                 <h4>What happens when a new patch comes out?</h4>
                 <p>
-                  Stats refresh when you launch the app and once a day after that.
+                  Leaderboards and stats refresh automatically when you launch the app and every 45 minutes in the background.
                 </p>
               </div>
               <div className="q">
@@ -497,21 +590,32 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
       </footer>
 
       {lightbox ? (
-        <dialog ref={dialog} onCancel={closeOverlays}
-          className="overlay"
+        <dialog
+          ref={dialog}
+          onCancel={(e) => {
+            e.preventDefault();
+            closeLightbox();
+          }}
+          className={`overlay overlay-animated${lightboxClosing ? " is-closing" : ""}`}
           role="dialog"
           aria-modal="true"
           aria-labelledby={lightboxTitleId}
-          onClick={() => setLightbox(null)}
+          onClick={closeLightbox}
         >
-          <div className="lightbox" onClick={(event) => event.stopPropagation()}>
+          <div
+            className={`lightbox lightbox-animated${lightboxClosing ? " is-closing" : ""}`}
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="overlay-bar">
-              <p id={lightboxTitleId}>{lightbox.alt}</p>
+              <div>
+                <p className="lightbox-kicker">{lightbox.label}</p>
+                <p id={lightboxTitleId}>{lightbox.caption}</p>
+              </div>
               <button
                 ref={closeBtnRef}
                 type="button"
                 className="icon-btn"
-                onClick={() => setLightbox(null)}
+                onClick={closeLightbox}
                 aria-label="Close screenshot"
               >
                 <CloseIcon />
@@ -520,20 +624,22 @@ export function Landing({ release, githubUrl, releasesUrl, issuesUrl }: LandingP
             <div className="lightbox-scroll" tabIndex={0}>
               <img src={lightbox.src} alt={lightbox.alt} />
             </div>
-            <p className="lightbox-hint">Scroll or pinch to zoom in.</p>
+            <p className="lightbox-hint">Press Esc or click outside to close.</p>
           </div>
         </dialog>
       ) : null}
 
       {shaOpen ? (
-        <dialog ref={dialog} onCancel={closeOverlays}
-          className="overlay"
+        <dialog
+          ref={dialog}
+          onCancel={closeOverlays}
+          className="overlay overlay-animated"
           role="dialog"
           aria-modal="true"
           aria-labelledby={shaTitleId}
           onClick={() => setShaOpen(false)}
         >
-          <div className="modal" onClick={(event) => event.stopPropagation()}>
+          <div className="modal lightbox-animated" onClick={(event) => event.stopPropagation()}>
             <div className="overlay-bar">
               <div>
                 <p className="eyebrow">Verify the download</p>
@@ -612,16 +718,13 @@ function HashRow({
     <div className="hash-row">
       <div className="hash-meta">
         <strong>{label}</strong>
-        <span className="mono">{fileName}</span>
+        <span>{fileName}</span>
       </div>
       <div className="hash-value">
-        <code>{hash || "See the GitHub Release for this version’s checksum."}</code>
-        {hash ? (
-          <button type="button" className="copy-btn" aria-label={`Copy ${label} checksum`} onClick={onCopy}>
-            <CopyIcon />
-            {copied ? "Copied" : "Copy"}
-          </button>
-        ) : null}
+        <code>{hash}</code>
+        <button type="button" className="copy-btn" onClick={onCopy} aria-label={`Copy ${label} SHA-256`}>
+          <CopyIcon />{copied ? "Copied" : "Copy"}
+        </button>
       </div>
     </div>
   );
