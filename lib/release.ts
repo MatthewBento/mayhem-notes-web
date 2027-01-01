@@ -89,7 +89,12 @@ export function parseRelease(data: Published): ReleaseInfo {
   if (exeNames.length > 0 && new Set(exeNames).size !== exeNames.length) return FALLBACK_RELEASE;
   const version = tag.slice(1);
   function read(kind: "Setup" | "Portable") {
-    const name = `MayhemNotes-${kind}-${version}.exe`;
+    // Accept both MayhemNotes-<Kind>-<version>.exe and build-suffixed
+    // MayhemNotes-<Kind>-<version>-<commit>.exe names.
+    const pattern = new RegExp(`^MayhemNotes-${kind}-${version.replace(/\./g, "\\.")}(?:-[0-9a-f]{7,40})?\.exe$`);
+    const candidates = data.assets.filter(asset => typeof asset?.name === "string" && pattern.test(asset.name));
+    if (candidates.length !== 1) return;
+    const name = candidates[0].name;
     const url = `${RELEASES_URL}/download/${tag}/${name}`;
     const matches = data.assets.filter(asset => asset?.name === name);
     if (matches.length !== 1) return;

@@ -59,3 +59,17 @@ test('failed lookup preserves the entire pinned snapshot', async t=>{
   assert.equal(r.setup,null);
   assert.equal(r.setupSha256,null);
 });
+test('build-suffixed Setup and Portable asset names are recognized',()=>{
+  const data=fixture();
+  data.assets.forEach(a=>{a.name=a.name.replace(/\.exe$/,'-abc1234.exe');a.browser_download_url=a.browser_download_url.replace(/\.exe$/,'-abc1234.exe')});
+  const r=parseRelease(data);
+  assert.equal(r.tag,'v1.2.3');
+  assert.equal(r.setup.name,'MayhemNotes-Setup-1.2.3-abc1234.exe');
+  assert.equal(r.portable.name,'MayhemNotes-Portable-1.2.3-abc1234.exe');
+  assert.equal(r.setupSha256,'a'.repeat(64));
+});
+test('a suffixed asset for another version is not used',()=>{
+  const data=fixture();
+  data.assets[1].name='MayhemNotes-Portable-1.2.30-abc1234.exe';
+  assert.equal(parseRelease(data),fallback);
+});
